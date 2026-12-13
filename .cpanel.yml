@@ -1,7 +1,7 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/mahg7234/spmb
+    - export DEPLOYPATH=/home/mahg7234/public_html/spmb
     - /bin/mkdir -p $DEPLOYPATH
     - /bin/cp -R app bootstrap config database public resources routes artisan composer.json composer.lock $DEPLOYPATH/
     - /bin/rm -f $DEPLOYPATH/bootstrap/cache/*.php
