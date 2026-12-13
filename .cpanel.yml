@@ -1,0 +1,10 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/mahg7234/spmb
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp -R app bootstrap config database public resources routes artisan composer.json composer.lock $DEPLOYPATH/
+    - /bin/rm -f $DEPLOYPATH/bootstrap/cache/*.php
+    - /usr/local/bin/php $DEPLOYPATH/artisan view:clear || true
+    - /usr/local/bin/php $DEPLOYPATH/artisan config:clear || true
+    - /usr/local/bin/php $DEPLOYPATH/artisan route:clear || true

@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+@import 'tom-select/dist/css/tom-select.css';
+@plugin '@tailwindcss/typography';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-brand-blue: #1f4e9c;
+    --color-brand-blue-dark: #163a75;
+    --color-brand-yellow: #f7dc16;
+    --color-brand-yellow-dark: #e5be00;
+    --color-flat-navy: #163a75;
+    --color-flat-asphalt: #1e3a6e;
+    --color-flat-clouds: #f3f6fb;
+    --color-flat-silver: #cbd5e1;
+    --color-flat-asbestos: #64748b;
+    --color-flat-green: #27ae60;
+    --color-flat-red: #e74c3c;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+img[data-lazy] {
+    opacity: 0;
+    transition: opacity 0.45s ease-out;
+}
+
+img[data-lazy].is-loaded {
+    opacity: 1;
+}
+
+.ts-wrapper.single .ts-control {
+    border-radius: 0.75rem;
+    border-color: #cbd5e1;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    box-shadow: none;
+}
+
+.ts-wrapper.single.focus .ts-control {
+    border-color: #1f4e9c;
+    box-shadow: 0 0 0 2px rgba(31, 78, 156, 0.15);
+}
+
+.ts-dropdown {
+    border-radius: 0.75rem;
+    border-color: #cbd5e1;
+    margin-top: 0.25rem;
+    overflow: hidden;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+}
+
+.ts-dropdown .active {
+    background-color: #1f4e9c;
+    color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    img[data-lazy] {
+        opacity: 1;
+        transition: none;
+    }
+}
