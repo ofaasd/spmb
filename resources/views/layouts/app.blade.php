@@ -18,7 +18,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="min-h-screen flex flex-col bg-[#f3f6fb] text-[#163a75] font-sans antialiased">
+<body class="min-h-screen flex flex-col bg-[#eef3fa] text-[#163a75] font-sans antialiased"
+      style="background-image: url('{{ asset('images/bg-islamic-pattern.jpg') }}'); background-repeat: repeat; background-size: 520px auto; background-attachment: fixed;">
     {{-- Top Info Strip --}}
     <div class="bg-[#163a75] text-white text-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
