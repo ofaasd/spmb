@@ -186,6 +186,46 @@ class SpmbTest extends TestCase
             ->assertHeader('content-type', 'application/pdf');
     }
 
+    public function test_empty_payment_accounts_restricts_to_offline_and_shows_call_center(): void
+    {
+        PaymentAccount::query()->delete();
+
+        $user = User::factory()->create();
+        $user->assignRole('calon_murid');
+        $wave = RegistrationWave::currentlyOpen()->firstOrFail();
+
+        $reg = Registration::create([
+            'user_id' => $user->id,
+            'registration_wave_id' => $wave->id,
+            'registration_number' => 'SPMB-2026-9999',
+            'track' => 'umum',
+            'status' => 'submitted',
+            'full_name' => 'Siswa Offline',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('student.payment.show', $reg))
+            ->assertOk()
+            ->assertSee('Pembayaran Hanya Tersedia Secara Offline / Melalui Call Center')
+            ->assertSee('WhatsApp Call Center');
+
+        $this->actingAs($user)
+            ->post(route('student.payment.store', $reg), [
+                'payment_method' => 'online',
+                'sender_name' => 'Siswa Offline',
+                'paid_at' => now()->format('Y-m-d\TH:i'),
+            ])
+            ->assertSessionHasErrors('payment_method');
+
+        $this->actingAs($user)
+            ->post(route('student.payment.store', $reg), [
+                'payment_method' => 'direct',
+                'sender_name' => 'Siswa Offline',
+                'paid_at' => now()->format('Y-m-d\TH:i'),
+            ])
+            ->assertRedirect(route('student.payment.show', $reg));
+    }
+
     public function test_private_document_requires_signed_route_and_pdf_downloads_work(): void
     {
         Storage::fake('local');
@@ -213,5 +253,46 @@ class SpmbTest extends TestCase
             ->get(route('student.pdf.exam-card', $registration))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_interview_dates_can_be_empty_in_database_and_views(): void
+    {
+        $wave = RegistrationWave::create([
+            'name' => 'Gelombang Fleksibel',
+            'code' => 'GEL-FLEX-01',
+            'academic_year' => '2027/2028',
+            'start_date' => now()->subDay()->toDateString(),
+            'end_date' => now()->addDays(10)->toDateString(),
+            'exam_date' => null,
+            'announcement_date' => null,
+            'quota' => 50,
+            'tracks' => ['umum'],
+            'registration_fee' => 0,
+            'is_active' => true,
+        ]);
+
+        $this->assertNull($wave->fresh()->exam_date);
+
+        $student = User::where('email', 'siswa@example.com')->firstOrFail();
+        $registration = Registration::where('user_id', $student->id)->firstOrFail();
+        $registration->update([
+            'registration_wave_id' => $wave->id,
+            'exam_schedule' => null,
+            'exam_room' => null,
+        ]);
+
+        $this->assertNull($registration->fresh()->exam_schedule);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Fleksibel');
+
+        $html = view('pdf.kartu-ujian', [
+            'registration' => $registration->fresh(['wave']),
+            'profile' => SchoolProfile::current(),
+        ])->render();
+
+        $this->assertStringContainsString('Fleksibel (saat orang tua &amp; murid hadir di sekolah)', $html);
+        $this->assertStringNotContainsString('Menyusul WIB', $html);
     }
 }

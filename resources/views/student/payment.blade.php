@@ -59,7 +59,11 @@
                             Belum Bayar / Belum Lapor Bayar
                         </span>
                         <p class="text-sm text-[#64748b] mt-3">
-                            Silakan lakukan pembayaran lalu isi form Lapor Bayar di bawah, atau bayar langsung di loket TU sekolah.
+                            @if($hasOnlineAccounts)
+                                Silakan lakukan pembayaran lalu isi form Lapor Bayar di bawah, atau bayar langsung di loket TU sekolah.
+                            @else
+                                Pembayaran formulir saat ini hanya dapat dilakukan <strong>secara langsung (offline) di sekolah</strong> atau dengan menghubungi <strong>Call Center kami</strong>.
+                            @endif
                         </p>
                     @endif
                 </div>
@@ -107,8 +111,25 @@
                         @endif
                     </div>
                 @empty
-                    <div class="col-span-2 bg-white rounded-2xl border border-[#cbd5e1] p-6 text-sm text-[#64748b]">
-                        Belum ada rekening pembayaran yang ditambahkan oleh admin.
+                    <div class="col-span-2 bg-[#f7dc16]/15 rounded-3xl border-2 border-[#f7dc16] p-6">
+                        <h3 class="text-base font-extrabold text-[#163a75] mb-1">Pembayaran Hanya Tersedia Secara Offline / Melalui Call Center</h3>
+                        <p class="text-sm text-[#1e3a6e] mb-4">
+                            Daftar rekening pembayaran online belum tersedia. Pembayaran formulir sebesar <strong>Rp {{ number_format($fee, 0, ',', '.') }}</strong> dapat dilakukan langsung di loket Tata Usaha <strong>{{ $profile?->school_name ?? "SMP Ma'had Islam Semarang" }}</strong> ({{ $contact?->address ?? 'Jl. Citarum Selatan No. 9 Bugangan - Semarang' }}) atau hubungi Call Center kami:
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            @if($contact?->whatsapp)
+                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $contact->whatsapp) }}" target="_blank"
+                                   class="inline-flex items-center px-5 py-2.5 rounded-full bg-[#27ae60] hover:bg-[#219a52] text-white text-xs font-bold shadow-sm transition">
+                                    WhatsApp Call Center ({{ $contact->whatsapp }})
+                                </a>
+                            @endif
+                            @if($contact?->phone)
+                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contact->phone) }}"
+                                   class="inline-flex items-center px-5 py-2.5 rounded-full bg-[#1f4e9c] hover:bg-[#163a75] text-white text-xs font-bold shadow-sm transition">
+                                    Telepon: {{ $contact->phone }}
+                                </a>
+                            @endif
+                        </div>
                     </div>
                 @endforelse
             </div>
@@ -116,11 +137,15 @@
 
         {{-- Form Lapor Bayar --}}
         @if(! $isPaid)
-            <div x-data="{ method: '{{ old('payment_method', 'online') }}' }"
+            <div x-data="{ method: '{{ old('payment_method', $hasOnlineAccounts ? 'online' : 'direct') }}' }"
                  class="bg-white rounded-3xl border border-[#cbd5e1]/80 shadow-sm border-t-4 border-t-[#1f4e9c] p-6 md:p-8">
                 <h2 class="text-lg font-extrabold text-[#163a75] mb-1">Form Lapor Bayar</h2>
                 <p class="text-xs text-[#64748b] mb-6">
-                    Kirim bukti pembayaran Anda agar diverifikasi panitia. Jika Anda membayar langsung di sekolah dan sudah dicatat oleh petugas TU (bypass), status otomatis menjadi Lunas.
+                    @if($hasOnlineAccounts)
+                        Kirim bukti pembayaran Anda agar diverifikasi panitia. Jika Anda membayar langsung di sekolah dan sudah dicatat oleh petugas TU (bypass), status otomatis menjadi Lunas.
+                    @else
+                        Rekening pembayaran online belum tersedia. Anda dapat melaporkan pembayaran yang dilakukan secara langsung (offline) di loket sekolah di bawah ini, atau petugas TU akan langsung memverifikasi (bypass) pembayaran Anda.
+                    @endif
                 </p>
 
                 @if($errors->any())
@@ -139,8 +164,10 @@
                         <div>
                             <label class="block text-sm font-bold text-[#163a75] mb-1">Skema Pembayaran *</label>
                             <select name="payment_method" x-model="method" class="w-full rounded-xl border border-[#cbd5e1] px-4 py-2.5 text-sm">
-                                <option value="online">Bayar Online (Transfer Bank / Portal)</option>
-                                <option value="direct">Bayar Langsung di Sekolah (Loket TU)</option>
+                                @if($hasOnlineAccounts)
+                                    <option value="online">Bayar Online (Transfer Bank / Portal)</option>
+                                @endif
+                                <option value="direct">Bayar Langsung di Sekolah (Loket TU / Offline)</option>
                             </select>
                         </div>
 

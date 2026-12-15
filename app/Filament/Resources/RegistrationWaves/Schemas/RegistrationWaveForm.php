@@ -45,7 +45,9 @@ class RegistrationWaveForm
                             ->label('Tanggal Tutup')
                             ->required(),
                         DatePicker::make('exam_date')
-                            ->label('Tanggal Wawancara'),
+                            ->label('Tanggal Wawancara')
+                            ->nullable()
+                            ->helperText('Opsional. Kosongkan jika wawancara dapat dilakukan kapan saja saat orang tua & murid hadir di sekolah.'),
                         DatePicker::make('announcement_date')
                             ->label('Tanggal Pengumuman'),
                         TextInput::make('registration_fee')

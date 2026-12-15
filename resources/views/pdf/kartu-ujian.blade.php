@@ -35,7 +35,20 @@
             <tr><td class="label">Asal Sekolah</td><td>{{ $registration->previous_school }}</td></tr>
             <tr><td class="label">Jalur Pendaftaran</td><td>{{ $registration->track_label }}</td></tr>
             <tr><td class="label">Ruang Wawancara</td><td><strong>{{ $registration->exam_room ?? 'Ditentukan Panitia' }}</strong></td></tr>
-            <tr><td class="label">Jadwal Wawancara</td><td><strong>{{ $registration->exam_schedule?->format('d F Y, H:i') ?? $registration->wave?->exam_date?->format('d F Y') ?? 'Menyusul' }} WIB</strong></td></tr>
+            <tr>
+                <td class="label">Jadwal Wawancara</td>
+                <td>
+                    <strong>
+                        @if($registration->exam_schedule)
+                            {{ $registration->exam_schedule->format('d F Y, H:i') }} WIB
+                        @elseif($registration->wave?->exam_date)
+                            {{ $registration->wave->exam_date->format('d F Y') }}
+                        @else
+                            Fleksibel (saat orang tua &amp; murid hadir di sekolah)
+                        @endif
+                    </strong>
+                </td>
+            </tr>
         </table>
 
         <div class="note">

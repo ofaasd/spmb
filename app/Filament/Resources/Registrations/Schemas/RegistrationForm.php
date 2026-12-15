@@ -51,7 +51,9 @@ class RegistrationForm
                                 TextInput::make('exam_room')
                                     ->label('Ruang Wawancara'),
                                 DateTimePicker::make('exam_schedule')
-                                    ->label('Jadwal Wawancara'),
+                                    ->label('Jadwal Wawancara')
+                                    ->nullable()
+                                    ->helperText('Opsional. Kosongkan jika wawancara dilakukan fleksibel saat orang tua & murid hadir di sekolah.'),
                                 Textarea::make('verification_notes')
                                     ->label('Catatan Verifikasi Panitia')
                                     ->rows(3)

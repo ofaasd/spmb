@@ -130,7 +130,7 @@
                                     </tr>
                                     <tr class="border-b border-[#f3f6fb]">
                                         <td class="py-2.5 text-[#64748b]">Jadwal Wawancara</td>
-                                        <td class="py-2.5 font-semibold text-right text-[#163a75]">{{ $wave->exam_date?->format('d M Y') ?? 'Menyusul' }}</td>
+                                        <td class="py-2.5 font-semibold text-right text-[#163a75]">{{ $wave->exam_date?->format('d M Y') ?? 'Fleksibel' }}</td>
                                     </tr>
                                     <tr class="border-b border-[#f3f6fb]">
                                         <td class="py-2.5 text-[#64748b]">Pengumuman</td>

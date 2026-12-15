@@ -140,6 +140,8 @@ class RegistrationsTable
                             ->default(fn (Registration $record) => $record->exam_room),
                         DateTimePicker::make('exam_schedule')
                             ->label('Jadwal Wawancara')
+                            ->nullable()
+                            ->helperText('Opsional. Kosongkan jika wawancara dilakukan fleksibel saat orang tua & murid hadir di sekolah.')
                             ->default(fn (Registration $record) => $record->exam_schedule),
                         Textarea::make('verification_notes')
                             ->label('Catatan Verifikator')
@@ -149,8 +151,8 @@ class RegistrationsTable
                     ->action(function (Registration $record, array $data): void {
                         $record->update([
                             'status' => $data['status'],
-                            'exam_room' => $data['exam_room'],
-                            'exam_schedule' => $data['exam_schedule'],
+                            'exam_room' => $data['exam_room'] ?? null,
+                            'exam_schedule' => $data['exam_schedule'] ?? null,
                             'verification_notes' => $data['verification_notes'],
                             'verified_by' => auth()->id(),
                             'verified_at' => now(),

@@ -19,11 +19,15 @@ class PaymentController extends Controller
     {
         $this->authorizeOwner($request, $registration);
 
+        $accounts = PaymentAccount::active()->get();
+        $hasOnlineAccounts = $accounts->whereIn('type', ['bank_transfer', 'payment_portal'])->isNotEmpty();
+
         return view('student.payment', [
             'profile' => SchoolProfile::current(),
             'contact' => Contact::primary(),
             'registration' => $registration->load(['wave', 'latestPayment.account']),
-            'accounts' => PaymentAccount::active()->get(),
+            'accounts' => $accounts,
+            'hasOnlineAccounts' => $hasOnlineAccounts,
             'fee' => $registration->wave?->registration_fee ?: 50000,
         ]);
     }
@@ -31,6 +35,16 @@ class PaymentController extends Controller
     public function store(Request $request, Registration $registration): RedirectResponse
     {
         $this->authorizeOwner($request, $registration);
+
+        $hasOnlineAccounts = PaymentAccount::active()
+            ->whereIn('type', ['bank_transfer', 'payment_portal'])
+            ->exists();
+
+        if (! $hasOnlineAccounts && $request->input('payment_method') === 'online') {
+            return back()
+                ->withErrors(['payment_method' => 'Pembayaran online belum tersedia. Silakan lakukan pembayaran secara langsung (offline) di sekolah atau hubungi Call Center kami.'])
+                ->withInput();
+        }
 
         $validated = $request->validate([
             'payment_method' => ['required', 'in:online,direct'],
